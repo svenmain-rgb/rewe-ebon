@@ -47,32 +47,46 @@ apex_config:
 series:
   - entity: sensor.rewe_kategorie_obst_gemuese
     name: Obst & Gemüse
+    color: '#43a047'
   - entity: sensor.rewe_kategorie_milchprodukte_eier
     name: Milch & Eier
+    color: '#42a5f5'
   - entity: sensor.rewe_kategorie_fleisch_wurst_fisch
     name: Fleisch & Fisch
+    color: '#e53935'
   - entity: sensor.rewe_kategorie_brot_backwaren
     name: Brot
+    color: '#a1887f'
   - entity: sensor.rewe_kategorie_vorrat_konserven
     name: Vorrat
+    color: '#fdd835'
   - entity: sensor.rewe_kategorie_suesses_snacks
     name: Süßes
+    color: '#ec407a'
   - entity: sensor.rewe_kategorie_getraenke
     name: Getränke
+    color: '#26c6da'
   - entity: sensor.rewe_kategorie_alkohol
     name: Alkohol
+    color: '#7e57c2'
   - entity: sensor.rewe_kategorie_drogerie_haushalt
     name: Drogerie
+    color: '#ffa726'
   - entity: sensor.rewe_kategorie_tiefkuehl
     name: Tiefkühl
+    color: '#90caf9'
   - entity: sensor.rewe_kategorie_blumen_pflanzen
     name: Blumen
+    color: '#d4e157'
   - entity: sensor.rewe_kategorie_tierbedarf
     name: Tier
+    color: '#26a69a'
   - entity: sensor.rewe_kategorie_pfand
     name: Pfand
+    color: '#78909c'
   - entity: sensor.rewe_kategorie_sonstiges
     name: Sonstiges
+    color: '#bdbdbd'
 
 ---
 # 2) Gestapelte Monatsbalken je Kategorie (letzte 13 Monate)
@@ -105,32 +119,38 @@ series:
     type: column
     unit: €
     name: Obst & Gemüse
+    color: '#43a047'
     data_generator: |
       return entity.attributes.monate.map(m =>
         [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Obst & Gemüse'] || 0]);
   - <<: *kat
     name: Milchprodukte & Eier
+    color: '#42a5f5'
     data_generator: |
       return entity.attributes.monate.map(m =>
         [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Milchprodukte & Eier'] || 0]);
   - <<: *kat
     name: Fleisch, Wurst & Fisch
+    color: '#e53935'
     data_generator: |
       return entity.attributes.monate.map(m =>
         [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Fleisch, Wurst & Fisch'] || 0]);
   - <<: *kat
     name: Getränke & Alkohol
+    color: '#26c6da'
     data_generator: |
       return entity.attributes.monate.map(m =>
         [new Date(m.monat + '-01T00:00:00').getTime(),
          (m.categories['Getränke'] || 0) + (m.categories['Alkohol'] || 0)]);
   - <<: *kat
     name: Drogerie & Haushalt
+    color: '#ffa726'
     data_generator: |
       return entity.attributes.monate.map(m =>
         [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Drogerie & Haushalt'] || 0]);
   - <<: *kat
     name: Rest
+    color: '#bdbdbd'
     data_generator: |
       const shown = ['Obst & Gemüse','Milchprodukte & Eier','Fleisch, Wurst & Fisch',
                      'Getränke','Alkohol','Drogerie & Haushalt'];

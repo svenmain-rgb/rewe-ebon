@@ -71,32 +71,46 @@ sections:
     series:
     - entity: sensor.rewe_kategorie_obst_gemuese
       name: Obst & Gemüse
+      color: '#43a047'
     - entity: sensor.rewe_kategorie_milchprodukte_eier
       name: Milch & Eier
+      color: '#42a5f5'
     - entity: sensor.rewe_kategorie_fleisch_wurst_fisch
       name: Fleisch & Fisch
+      color: '#e53935'
     - entity: sensor.rewe_kategorie_brot_backwaren
       name: Brot
+      color: '#a1887f'
     - entity: sensor.rewe_kategorie_vorrat_konserven
       name: Vorrat
+      color: '#fdd835'
     - entity: sensor.rewe_kategorie_suesses_snacks
       name: Süßes
+      color: '#ec407a'
     - entity: sensor.rewe_kategorie_getraenke
       name: Getränke
+      color: '#26c6da'
     - entity: sensor.rewe_kategorie_alkohol
       name: Alkohol
+      color: '#7e57c2'
     - entity: sensor.rewe_kategorie_drogerie_haushalt
       name: Drogerie
+      color: '#ffa726'
     - entity: sensor.rewe_kategorie_tiefkuehl
       name: Tiefkühl
+      color: '#90caf9'
     - entity: sensor.rewe_kategorie_blumen_pflanzen
       name: Blumen
+      color: '#d4e157'
     - entity: sensor.rewe_kategorie_tierbedarf
       name: Tier
+      color: '#26a69a'
     - entity: sensor.rewe_kategorie_pfand
       name: Pfand
+      color: '#78909c'
     - entity: sensor.rewe_kategorie_sonstiges
       name: Sonstiges
+      color: '#bdbdbd'
   - type: markdown
     content: |
       {% set m = state_attr('sensor.rewe_ausgaben_monat','kategorien') or {} %}
@@ -141,6 +155,7 @@ sections:
       type: column
       unit: €
       name: Obst & Gemüse
+      color: '#43a047'
       data_generator: |
         return entity.attributes.monate.map(m =>
           [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Obst & Gemüse'] || 0]);
@@ -148,6 +163,7 @@ sections:
       type: column
       unit: €
       name: Milchprodukte & Eier
+      color: '#42a5f5'
       data_generator: |
         return entity.attributes.monate.map(m =>
           [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Milchprodukte & Eier'] || 0]);
@@ -155,6 +171,7 @@ sections:
       type: column
       unit: €
       name: Fleisch, Wurst & Fisch
+      color: '#e53935'
       data_generator: |
         return entity.attributes.monate.map(m =>
           [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Fleisch, Wurst & Fisch'] || 0]);
@@ -162,6 +179,7 @@ sections:
       type: column
       unit: €
       name: Getränke & Alkohol
+      color: '#26c6da'
       data_generator: |
         return entity.attributes.monate.map(m =>
           [new Date(m.monat + '-01T00:00:00').getTime(),
@@ -170,6 +188,7 @@ sections:
       type: column
       unit: €
       name: Drogerie & Haushalt
+      color: '#ffa726'
       data_generator: |
         return entity.attributes.monate.map(m =>
           [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Drogerie & Haushalt'] || 0]);
@@ -177,6 +196,7 @@ sections:
       type: column
       unit: €
       name: Rest
+      color: '#bdbdbd'
       data_generator: |
         const shown = ['Obst & Gemüse','Milchprodukte & Eier','Fleisch, Wurst & Fisch',
                        'Getränke','Alkohol','Drogerie & Haushalt'];
@@ -237,10 +257,6 @@ sections:
   - type: button
     name: Produkte zuordnen
     icon: mdi:tag-plus
-    visibility:
-    - condition: numeric_state
-      entity: sensor.rewe_unkategorisiert
-      above: 0
     tap_action:
       action: navigate
       navigation_path: rewe-zuordnen
