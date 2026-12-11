@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "REWE eBon – Postfach",
+        "description": "Zugangsdaten des Postfachs, an das ihr die REWE-Kassenbons weiterleitet (IMAP mit SSL).",
+        "data": {
+          "imap_server": "IMAP-Server",
+          "imap_port": "Port",
+          "username": "Benutzername / E-Mail",
+          "password": "Passwort (ggf. App-Passwort)",
+          "folder": "Ordner"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Neues Passwort",
+        "description": "Der Login am Postfach schlägt fehl. Bitte das Passwort neu eingeben.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login fehlgeschlagen. Benutzername/Passwort prüfen (bei Gmail/GMX/Web.de ein App-Passwort bzw. IMAP freischalten).",
+      "cannot_connect": "Server oder Ordner nicht erreichbar."
+    },
+    "abort": {
+      "already_configured": "Dieses Postfach ist schon eingerichtet.",
+      "reauth_successful": "Zugang aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "REWE eBon – Optionen",
+        "description": "Personen: eine Zeile pro Absenderadresse, z. B. `alex@example.de = Alex`. Die Mail-Adresse ist die, von der ihr den Bon weiterleitet. Gilt für neu eingelesene Bons.",
+        "data": {
+          "persons": "Personen (Adresse = Name)",
+          "default_person": "Person, wenn Absender unbekannt",
+          "scan_interval": "Abrufintervall"
+        }
+      }
+    }
+  },
+  "services": {
+    "abrufen": {
+      "name": "Postfach abrufen",
+      "description": "Sofort nach neuen Kassenbons suchen."
+    },
+    "neu_kategorisieren": {
+      "name": "Neu kategorisieren",
+      "description": "rewe_ebon_kategorien.yaml neu laden und alle Bons und Statistiken neu berechnen."
+    },
+    "ordner_importieren": {
+      "name": "PDF-Ordner importieren",
+      "description": "Alle PDFs aus /config/rewe_ebon_import einlesen (alte Bons nachtragen).",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Wem die Bons zugeordnet werden."
+        }
+      }
+    },
+    "bon_loeschen": {
+      "name": "Bon löschen",
+      "description": "Einen eingelesenen Bon wieder entfernen.",
+      "fields": {
+        "bon_id": {
+          "name": "Bon-ID",
+          "description": "Steht im Attribut bon_id des Sensors Letzter Einkauf."
+        }
+      }
+    },
+    "produkt_zuordnen": {
+      "name": "Produkt zuordnen",
+      "description": "Ordnet ein Produkt (Name exakt wie auf dem Bon) dauerhaft einer Kategorie zu. Gilt auch für alle alten Bons. Eigene Kategorie einfach eintippen, leer lassen hebt die Zuordnung auf.",
+      "fields": {
+        "produkt": {
+          "name": "Produkt",
+          "description": "Name wie auf dem Bon, z. B. aus der Liste Nicht zugeordnete Produkte."
+        },
+        "kategorie": {
+          "name": "Kategorie",
+          "description": "Vorhandene Kategorie wählen oder neue eintippen."
+        }
+      }
+    }
+  }
+}

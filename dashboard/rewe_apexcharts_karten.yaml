@@ -1,0 +1,141 @@
+# Optionale, schickere Karten mit apexcharts-card (HACS: "apexcharts-card").
+# Jede Karte einzeln über "Karte hinzufügen > Manuell" einfügen oder in eine
+# Section der Ansicht aus rewe_dashboard.yaml kopieren.
+
+# 1) Donut: Wofür geht das Geld diesen Monat drauf?
+#    Kategorien mit 0 € werden ausgeblendet, im Ring stehen Prozent, beim Hovern Euro.
+type: custom:apexcharts-card
+header:
+  show: true
+  title: Kategorien diesen Monat
+  show_states: false
+chart_type: donut
+all_series_config:
+  unit: €
+  show:
+    legend_value: false
+apex_config:
+  legend:
+    position: bottom
+    showForZeroSeries: false
+    showForNullSeries: false
+  dataLabels:
+    enabled: true
+    formatter: |
+      EVAL:function(percent) { return percent >= 4 ? Math.round(percent) + ' %' : ''; }
+    dropShadow:
+      enabled: false
+  tooltip:
+    y:
+      formatter: |
+        EVAL:function(value) { return value.toFixed(2).replace('.', ',') + ' €'; }
+  plotOptions:
+    pie:
+      donut:
+        labels:
+          show: true
+          value:
+            formatter: |
+              EVAL:function(value) { return parseFloat(value).toFixed(2).replace('.', ',') + ' €'; }
+          total:
+            show: true
+            label: Gesamt
+            formatter: |
+              EVAL:function(w) {
+                return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toFixed(2).replace('.', ',') + ' €';
+              }
+series:
+  - entity: sensor.rewe_kategorie_obst_gemuese
+    name: Obst & Gemüse
+  - entity: sensor.rewe_kategorie_milchprodukte_eier
+    name: Milch & Eier
+  - entity: sensor.rewe_kategorie_fleisch_wurst_fisch
+    name: Fleisch & Fisch
+  - entity: sensor.rewe_kategorie_brot_backwaren
+    name: Brot
+  - entity: sensor.rewe_kategorie_vorrat_konserven
+    name: Vorrat
+  - entity: sensor.rewe_kategorie_suesses_snacks
+    name: Süßes
+  - entity: sensor.rewe_kategorie_getraenke
+    name: Getränke
+  - entity: sensor.rewe_kategorie_alkohol
+    name: Alkohol
+  - entity: sensor.rewe_kategorie_drogerie_haushalt
+    name: Drogerie
+  - entity: sensor.rewe_kategorie_tiefkuehl
+    name: Tiefkühl
+  - entity: sensor.rewe_kategorie_blumen_pflanzen
+    name: Blumen
+  - entity: sensor.rewe_kategorie_tierbedarf
+    name: Tier
+  - entity: sensor.rewe_kategorie_pfand
+    name: Pfand
+  - entity: sensor.rewe_kategorie_sonstiges
+    name: Sonstiges
+
+---
+# 2) Gestapelte Monatsbalken je Kategorie (letzte 13 Monate)
+type: custom:apexcharts-card
+header:
+  show: true
+  title: Ausgaben pro Monat nach Kategorie
+graph_span: 13month
+span:
+  end: month
+stacked: true
+all_series_config:
+  unit: €
+  float_precision: 2
+yaxis:
+  - decimals: 0
+    apex_config:
+      title:
+        text: €
+apex_config:
+  legend:
+    position: bottom
+  xaxis:
+    labels:
+      format: MMM yy
+series:
+  # Muster: pro Kategorie eine Serie, Daten aus dem Attribut "monate"
+  - &kat
+    entity: sensor.rewe_monatsuebersicht
+    type: column
+    unit: €
+    name: Obst & Gemüse
+    data_generator: |
+      return entity.attributes.monate.map(m =>
+        [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Obst & Gemüse'] || 0]);
+  - <<: *kat
+    name: Milchprodukte & Eier
+    data_generator: |
+      return entity.attributes.monate.map(m =>
+        [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Milchprodukte & Eier'] || 0]);
+  - <<: *kat
+    name: Fleisch, Wurst & Fisch
+    data_generator: |
+      return entity.attributes.monate.map(m =>
+        [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Fleisch, Wurst & Fisch'] || 0]);
+  - <<: *kat
+    name: Getränke & Alkohol
+    data_generator: |
+      return entity.attributes.monate.map(m =>
+        [new Date(m.monat + '-01T00:00:00').getTime(),
+         (m.categories['Getränke'] || 0) + (m.categories['Alkohol'] || 0)]);
+  - <<: *kat
+    name: Drogerie & Haushalt
+    data_generator: |
+      return entity.attributes.monate.map(m =>
+        [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Drogerie & Haushalt'] || 0]);
+  - <<: *kat
+    name: Rest
+    data_generator: |
+      const shown = ['Obst & Gemüse','Milchprodukte & Eier','Fleisch, Wurst & Fisch',
+                     'Getränke','Alkohol','Drogerie & Haushalt'];
+      return entity.attributes.monate.map(m => {
+        const rest = Object.entries(m.categories)
+          .filter(([k]) => !shown.includes(k)).reduce((a, [, v]) => a + v, 0);
+        return [new Date(m.monat + '-01T00:00:00').getTime(), Math.round(rest * 100) / 100];
+      });

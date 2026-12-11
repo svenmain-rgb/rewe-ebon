@@ -1,0 +1,22 @@
+# Eigene Kategorie-Regeln für REWE eBon.
+# Datei nach /config/rewe_ebon_kategorien.yaml kopieren. Nach Änderungen den Dienst
+# "REWE eBon: Neu kategorisieren" (rewe_ebon.neu_kategorisieren) ausführen;
+# auch alte Bons werden dann neu zugeordnet.
+
+# Exakte Artikelnamen, so wie sie auf dem Bon stehen (Groß-/Kleinschreibung egal)
+produkte:
+  "JA! GOUDA JUNG": "Milchprodukte & Eier"
+  "HAUSM. KRAEUTERDIP": "Vorrat & Konserven"
+
+# Stichwörter je Kategorie. Treffer, wenn ein Wort damit beginnt oder (ab 4 Zeichen)
+# es enthält. Eigene Stichwörter haben Vorrang vor der eingebauten Liste.
+# Neue Kategorien einfach hier anlegen, sie bekommen automatisch einen Sensor.
+stichwoerter:
+  "Getränke":
+    - CLUB-MATE
+  # "Babybedarf":
+  #   - HIPP
+  #   - WINDEL
+
+# true = eingebaute Stichwortliste komplett ignorieren
+nur_eigene_regeln: false

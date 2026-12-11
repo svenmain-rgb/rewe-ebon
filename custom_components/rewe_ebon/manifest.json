@@ -1,0 +1,13 @@
+{
+  "domain": "rewe_ebon",
+  "name": "REWE eBon",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/svenmain-rgb/rewe-ebon",
+  "issue_tracker": "https://github.com/svenmain-rgb/rewe-ebon/issues",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "requirements": ["pypdf>=3.17.0"],
+  "version": "1.0.0"
+}

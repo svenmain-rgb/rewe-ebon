@@ -1,0 +1,253 @@
+# REWE-Ansicht MIT apexcharts-card (HACS) – als neue Ansicht in ein bestehendes Dashboard.
+# Dashboard > Stift > "+" (Ansicht hinzufügen) > Speichern > Stift an der neuen Ansicht >
+# ⋮ > "In YAML bearbeiten" > alles ersetzen durch diesen Inhalt > Speichern.
+title: Einkäufe
+path: rewe
+icon: mdi:cart
+type: sections
+max_columns: 3
+sections:
+- type: grid
+  cards:
+  - type: heading
+    heading: Diesen Monat
+    icon: mdi:cart
+  - type: tile
+    entity: sensor.rewe_ausgaben_monat
+    name: Ausgaben
+    color: red
+  - type: tile
+    entity: sensor.rewe_einkaeufe_monat
+    name: Einkäufe
+    color: orange
+  - type: tile
+    entity: sensor.rewe_ausgaben_vormonat
+    name: Letzter Monat
+    color: grey
+  - type: tile
+    entity: sensor.rewe_durchschnitt_monat
+    name: Ø Monat
+    color: grey
+  - type: custom:apexcharts-card
+    header:
+      show: true
+      title: Kategorien diesen Monat
+      show_states: false
+    chart_type: donut
+    all_series_config:
+      unit: €
+      show:
+        legend_value: false
+    apex_config:
+      legend:
+        position: bottom
+        showForZeroSeries: false
+        showForNullSeries: false
+      dataLabels:
+        enabled: true
+        formatter: |
+          EVAL:function(percent) { return percent >= 4 ? Math.round(percent) + ' %' : ''; }
+        dropShadow:
+          enabled: false
+      tooltip:
+        y:
+          formatter: |
+            EVAL:function(value) { return value.toFixed(2).replace('.', ',') + ' €'; }
+      plotOptions:
+        pie:
+          donut:
+            labels:
+              show: true
+              value:
+                formatter: |
+                  EVAL:function(value) { return parseFloat(value).toFixed(2).replace('.', ',') + ' €'; }
+              total:
+                show: true
+                label: Gesamt
+                formatter: |
+                  EVAL:function(w) {
+                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toFixed(2).replace('.', ',') + ' €';
+                  }
+    series:
+    - entity: sensor.rewe_kategorie_obst_gemuese
+      name: Obst & Gemüse
+    - entity: sensor.rewe_kategorie_milchprodukte_eier
+      name: Milch & Eier
+    - entity: sensor.rewe_kategorie_fleisch_wurst_fisch
+      name: Fleisch & Fisch
+    - entity: sensor.rewe_kategorie_brot_backwaren
+      name: Brot
+    - entity: sensor.rewe_kategorie_vorrat_konserven
+      name: Vorrat
+    - entity: sensor.rewe_kategorie_suesses_snacks
+      name: Süßes
+    - entity: sensor.rewe_kategorie_getraenke
+      name: Getränke
+    - entity: sensor.rewe_kategorie_alkohol
+      name: Alkohol
+    - entity: sensor.rewe_kategorie_drogerie_haushalt
+      name: Drogerie
+    - entity: sensor.rewe_kategorie_tiefkuehl
+      name: Tiefkühl
+    - entity: sensor.rewe_kategorie_blumen_pflanzen
+      name: Blumen
+    - entity: sensor.rewe_kategorie_tierbedarf
+      name: Tier
+    - entity: sensor.rewe_kategorie_pfand
+      name: Pfand
+    - entity: sensor.rewe_kategorie_sonstiges
+      name: Sonstiges
+  - type: markdown
+    content: |
+      {% set m = state_attr('sensor.rewe_ausgaben_monat','kategorien') or {} %}
+      {% set v = state_attr('sensor.rewe_ausgaben_vormonat','kategorien') or {} %}
+      {% set total = states('sensor.rewe_ausgaben_monat') | float(0) %}
+      | Kategorie | Monat | Anteil | Vormonat |
+      |:--|--:|--:|--:|
+      {%- for k, val in m.items() %}
+      | {{ k }} | {{ '%.2f' | format(val) }} € | {{ (100*val/total) | round(0) | int if total else 0 }} % | {{ '%.2f' | format(v.get(k, 0)) }} € |
+      {%- endfor %}
+      | **Summe** | **{{ '%.2f' | format(total) }} €** | | **{{ '%.2f' | format(states('sensor.rewe_ausgaben_vormonat') | float(0)) }} €** |
+- type: grid
+  column_span: 2
+  cards:
+  - type: heading
+    heading: Verlauf
+    icon: mdi:chart-bar
+  - type: custom:apexcharts-card
+    header:
+      show: true
+      title: Ausgaben pro Monat nach Kategorie
+    graph_span: 13month
+    span:
+      end: month
+    stacked: true
+    all_series_config:
+      unit: €
+      float_precision: 2
+    yaxis:
+    - decimals: 0
+      apex_config:
+        title:
+          text: €
+    apex_config:
+      legend:
+        position: bottom
+      xaxis:
+        labels:
+          format: MMM yy
+    series:
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Obst & Gemüse
+      data_generator: |
+        return entity.attributes.monate.map(m =>
+          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Obst & Gemüse'] || 0]);
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Milchprodukte & Eier
+      data_generator: |
+        return entity.attributes.monate.map(m =>
+          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Milchprodukte & Eier'] || 0]);
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Fleisch, Wurst & Fisch
+      data_generator: |
+        return entity.attributes.monate.map(m =>
+          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Fleisch, Wurst & Fisch'] || 0]);
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Getränke & Alkohol
+      data_generator: |
+        return entity.attributes.monate.map(m =>
+          [new Date(m.monat + '-01T00:00:00').getTime(),
+           (m.categories['Getränke'] || 0) + (m.categories['Alkohol'] || 0)]);
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Drogerie & Haushalt
+      data_generator: |
+        return entity.attributes.monate.map(m =>
+          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Drogerie & Haushalt'] || 0]);
+    - entity: sensor.rewe_monatsuebersicht
+      type: column
+      unit: €
+      name: Rest
+      data_generator: |
+        const shown = ['Obst & Gemüse','Milchprodukte & Eier','Fleisch, Wurst & Fisch',
+                       'Getränke','Alkohol','Drogerie & Haushalt'];
+        return entity.attributes.monate.map(m => {
+          const rest = Object.entries(m.categories)
+            .filter(([k]) => !shown.includes(k)).reduce((a, [, v]) => a + v, 0);
+          return [new Date(m.monat + '-01T00:00:00').getTime(), Math.round(rest * 100) / 100];
+        });
+  - type: markdown
+    title: Letzte 12 Monate
+    content: |
+      | Monat | Bons | Summe | Top-Kategorie |
+      |:--|--:|--:|:--|
+      {%- for m in (state_attr('sensor.rewe_monatsuebersicht','monate') or []) | reverse if m.count > 0 %}
+      {%- set top = m.categories.items() | sort(attribute='1', reverse=true) | first %}
+      | {{ m.monat }} | {{ m.count }} | {{ '%.2f' | format(m.total) }} € | {{ top[0] ~ ' (' ~ ('%.2f' | format(top[1])) ~ ' €)' if top else '–' }} |
+      {%- endfor %}
+- type: grid
+  cards:
+  - type: heading
+    heading: Letzter Einkauf
+    icon: mdi:receipt-text
+  - type: markdown
+    content: |
+      {% set e = 'sensor.rewe_letzter_einkauf' %}
+      {% if state_attr(e, 'zeitpunkt') %}
+      **{{ as_datetime(state_attr(e,'zeitpunkt')).strftime('%d.%m.%Y %H:%M') }}**
+      {{ state_attr(e,'markt') or 'REWE' }} · {{ state_attr(e,'adresse') or '' }}
+
+      | Artikel | Kategorie | Preis |
+      |:--|:--|--:|
+      {%- for i in state_attr(e,'artikel') %}
+      | {{ i.name }}{% if i.menge and i.menge != 1 %} ({{ '%g' | format(i.menge) }} {{ i.einheit }}){% endif %} | {{ i.kategorie }} | {{ '%.2f' | format(i.preis) }} € |
+      {%- endfor %}
+      | **Summe** | | **{{ '%.2f' | format(states(e) | float(0)) }} €** |
+      {% else %}Noch kein Bon eingelesen.{% endif %}
+  - type: markdown
+    title: Top-Produkte diesen Monat
+    content: |
+      | Produkt | Menge | Summe |
+      |:--|--:|--:|
+      {%- for p in (state_attr('sensor.rewe_monatsuebersicht','top_produkte') or [])[:10] %}
+      | {{ p.name }} | {{ '%g' | format(p.anzahl) }} | {{ '%.2f' | format(p.summe) }} € |
+      {%- endfor %}
+  - type: markdown
+    title: Nicht zugeordnet
+    visibility:
+    - condition: numeric_state
+      entity: sensor.rewe_unkategorisiert
+      above: 0
+    content: |
+      Diese Produkte landen in *Sonstiges*. Zuordnen über den Button
+      darunter: Aktion **REWE eBon: Produkt zuordnen**, Produktname
+      exakt wie hier übernehmen, Kategorie wählen, **Aktion ausführen**.
+
+      {%- for p in (state_attr('sensor.rewe_unkategorisiert','produkte') or [])[:15] %}
+      - `{{ p.name }}` ({{ '%.2f' | format(p.summe) }} €)
+      {%- endfor %}
+  - type: button
+    name: Produkt zuordnen
+    icon: mdi:tag-plus
+    visibility:
+    - condition: numeric_state
+      entity: sensor.rewe_unkategorisiert
+      above: 0
+    tap_action:
+      action: navigate
+      navigation_path: /developer-tools/action
+  - type: button
+    name: Postfach jetzt abrufen
+    icon: mdi:email-sync
+    tap_action:
+      action: perform-action
+      perform_action: rewe_ebon.abrufen

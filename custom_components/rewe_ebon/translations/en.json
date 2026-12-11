@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "REWE eBon – mailbox",
+        "description": "Credentials of the mailbox you forward REWE receipts to (IMAP over SSL).",
+        "data": {
+          "imap_server": "IMAP server",
+          "imap_port": "Port",
+          "username": "Username / e-mail",
+          "password": "Password (app password if needed)",
+          "folder": "Folder"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New password",
+        "description": "Login fails. Please enter the password again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Login failed.",
+      "cannot_connect": "Server or folder not reachable."
+    },
+    "abort": {
+      "already_configured": "This mailbox is already configured.",
+      "reauth_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "REWE eBon – options",
+        "description": "Persons: one line per sender address, e.g. `me@example.com = Me`.",
+        "data": {
+          "persons": "Persons (address = name)",
+          "default_person": "Person if sender unknown",
+          "scan_interval": "Polling interval"
+        }
+      }
+    }
+  },
+  "services": {
+    "abrufen": {
+      "name": "Postfach abrufen",
+      "description": "Sofort nach neuen Kassenbons suchen."
+    },
+    "neu_kategorisieren": {
+      "name": "Neu kategorisieren",
+      "description": "rewe_ebon_kategorien.yaml neu laden und alle Bons und Statistiken neu berechnen."
+    },
+    "ordner_importieren": {
+      "name": "PDF-Ordner importieren",
+      "description": "Alle PDFs aus /config/rewe_ebon_import einlesen (alte Bons nachtragen).",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Wem die Bons zugeordnet werden."
+        }
+      }
+    },
+    "bon_loeschen": {
+      "name": "Bon löschen",
+      "description": "Einen eingelesenen Bon wieder entfernen.",
+      "fields": {
+        "bon_id": {
+          "name": "Bon-ID",
+          "description": "Steht im Attribut bon_id des Sensors Letzter Einkauf."
+        }
+      }
+    },
+    "produkt_zuordnen": {
+      "name": "Assign product",
+      "description": "Ordnet ein Produkt (Name exakt wie auf dem Bon) dauerhaft einer Kategorie zu. Gilt auch für alle alten Bons. Eigene Kategorie einfach eintippen, leer lassen hebt die Zuordnung auf.",
+      "fields": {
+        "produkt": {
+          "name": "Produkt",
+          "description": "Name wie auf dem Bon, z. B. aus der Liste Nicht zugeordnete Produkte."
+        },
+        "kategorie": {
+          "name": "Kategorie",
+          "description": "Vorhandene Kategorie wählen oder neue eintippen."
+        }
+      }
+    }
+  }
+}

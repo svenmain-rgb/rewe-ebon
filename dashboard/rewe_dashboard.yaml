@@ -1,0 +1,161 @@
+# REWE-Ausgaben – Dashboard nur mit Bordmitteln (keine Zusatzkarten nötig)
+# Einfügen: Dashboard > Bearbeiten > ⋮ > Raw-Konfigurationseditor
+# (als eigenes Dashboard) oder nur den Block unter "views:" als neue Ansicht.
+title: REWE
+views:
+  - title: Einkäufe
+    path: rewe
+    icon: mdi:cart
+    type: sections
+    max_columns: 3
+    sections:
+      # ---------------------------------------------------------------- Überblick
+      - type: grid
+        cards:
+          - type: heading
+            heading: Diesen Monat
+            icon: mdi:cart
+          - type: tile
+            entity: sensor.rewe_ausgaben_monat
+            name: Ausgaben
+            color: red
+          - type: tile
+            entity: sensor.rewe_einkaeufe_monat
+            name: Einkäufe
+            color: orange
+          - type: tile
+            entity: sensor.rewe_ausgaben_vormonat
+            name: Letzter Monat
+            color: grey
+          - type: tile
+            entity: sensor.rewe_durchschnitt_monat
+            name: Ø Monat
+            color: grey
+          - type: markdown
+            content: |
+              {% set m = state_attr('sensor.rewe_ausgaben_monat','kategorien') or {} %}
+              {% set v = state_attr('sensor.rewe_ausgaben_vormonat','kategorien') or {} %}
+              {% set total = states('sensor.rewe_ausgaben_monat') | float(0) %}
+              | Kategorie | Monat | Anteil | Vormonat |
+              |:--|--:|--:|--:|
+              {%- for k, val in m.items() %}
+              | {{ k }} | {{ '%.2f' | format(val) }} € | {{ (100*val/total) | round(0) | int if total else 0 }} % | {{ '%.2f' | format(v.get(k, 0)) }} € |
+              {%- endfor %}
+              | **Summe** | **{{ '%.2f' | format(total) }} €** | | **{{ '%.2f' | format(states('sensor.rewe_ausgaben_vormonat') | float(0)) }} €** |
+
+      # ---------------------------------------------------------- Monatsverlauf
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Verlauf
+            icon: mdi:chart-bar
+          - type: statistics-graph
+            title: Ausgaben pro Monat
+            chart_type: bar
+            period: month
+            days_to_show: 365
+            stat_types: [change]
+            hide_legend: true
+            entities:
+              - entity: rewe_ebon:gesamt
+                name: Gesamt
+          - type: statistics-graph
+            title: Kategorien pro Monat
+            chart_type: bar
+            period: month
+            days_to_show: 180
+            stat_types: [change]
+            entities:
+              - entity: rewe_ebon:kategorie_obst_gemuese
+                name: Obst & Gemüse
+              - entity: rewe_ebon:kategorie_milchprodukte_eier
+                name: Milch & Eier
+              - entity: rewe_ebon:kategorie_fleisch_wurst_fisch
+                name: Fleisch & Fisch
+              - entity: rewe_ebon:kategorie_brot_backwaren
+                name: Brot
+              - entity: rewe_ebon:kategorie_vorrat_konserven
+                name: Vorrat
+              - entity: rewe_ebon:kategorie_suesses_snacks
+                name: Süßes
+              - entity: rewe_ebon:kategorie_getraenke
+                name: Getränke
+              - entity: rewe_ebon:kategorie_alkohol
+                name: Alkohol
+              - entity: rewe_ebon:kategorie_drogerie_haushalt
+                name: Drogerie
+              - entity: rewe_ebon:kategorie_tiefkuehl
+                name: Tiefkühl
+              - entity: rewe_ebon:kategorie_blumen_pflanzen
+                name: Blumen
+              - entity: rewe_ebon:kategorie_sonstiges
+                name: Sonstiges
+          - type: markdown
+            title: Letzte 12 Monate
+            content: |
+              | Monat | Bons | Summe | Top-Kategorie |
+              |:--|--:|--:|:--|
+              {%- for m in (state_attr('sensor.rewe_monatsuebersicht','monate') or []) | reverse if m.count > 0 %}
+              {%- set top = m.categories.items() | sort(attribute='1', reverse=true) | first %}
+              | {{ m.monat }} | {{ m.count }} | {{ '%.2f' | format(m.total) }} € | {{ top[0] ~ ' (' ~ ('%.2f' | format(top[1])) ~ ' €)' if top else '–' }} |
+              {%- endfor %}
+
+      # ----------------------------------------------------- Bon & Produkte
+      - type: grid
+        cards:
+          - type: heading
+            heading: Letzter Einkauf
+            icon: mdi:receipt-text
+          - type: markdown
+            content: |
+              {% set e = 'sensor.rewe_letzter_einkauf' %}
+              {% if state_attr(e, 'zeitpunkt') %}
+              **{{ as_datetime(state_attr(e,'zeitpunkt')).strftime('%d.%m.%Y %H:%M') }}**
+              {{ state_attr(e,'markt') or 'REWE' }} · {{ state_attr(e,'adresse') or '' }}
+
+              | Artikel | Kategorie | Preis |
+              |:--|:--|--:|
+              {%- for i in state_attr(e,'artikel') %}
+              | {{ i.name }}{% if i.menge and i.menge != 1 %} ({{ '%g' | format(i.menge) }} {{ i.einheit }}){% endif %} | {{ i.kategorie }} | {{ '%.2f' | format(i.preis) }} € |
+              {%- endfor %}
+              | **Summe** | | **{{ '%.2f' | format(states(e) | float(0)) }} €** |
+              {% else %}Noch kein Bon eingelesen.{% endif %}
+          - type: markdown
+            title: Top-Produkte diesen Monat
+            content: |
+              | Produkt | Menge | Summe |
+              |:--|--:|--:|
+              {%- for p in (state_attr('sensor.rewe_monatsuebersicht','top_produkte') or [])[:10] %}
+              | {{ p.name }} | {{ '%g' | format(p.anzahl) }} | {{ '%.2f' | format(p.summe) }} € |
+              {%- endfor %}
+          - type: markdown
+            title: Nicht zugeordnet
+            visibility:
+              - condition: numeric_state
+                entity: sensor.rewe_unkategorisiert
+                above: 0
+            content: |
+              Diese Produkte landen in *Sonstiges*. Zuordnen über den Button
+              darunter: Aktion **REWE eBon: Produkt zuordnen**, Produktname
+              exakt wie hier übernehmen, Kategorie wählen, **Aktion ausführen**.
+
+              {%- for p in (state_attr('sensor.rewe_unkategorisiert','produkte') or [])[:15] %}
+              - `{{ p.name }}` ({{ '%.2f' | format(p.summe) }} €)
+              {%- endfor %}
+          - type: button
+            name: Produkt zuordnen
+            icon: mdi:tag-plus
+            visibility:
+              - condition: numeric_state
+                entity: sensor.rewe_unkategorisiert
+                above: 0
+            tap_action:
+              action: navigate
+              navigation_path: /developer-tools/action
+          - type: button
+            name: Postfach jetzt abrufen
+            icon: mdi:email-sync
+            tap_action:
+              action: perform-action
+              perform_action: rewe_ebon.abrufen

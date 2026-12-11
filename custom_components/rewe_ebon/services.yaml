@@ -1,0 +1,42 @@
+abrufen:
+neu_kategorisieren:
+ordner_importieren:
+  fields:
+    person:
+      example: Alex
+      selector:
+        text:
+bon_loeschen:
+  fields:
+    bon_id:
+      required: true
+      example: "1234-2-4711-202611031823"
+      selector:
+        text:
+produkt_zuordnen:
+  fields:
+    produkt:
+      required: true
+      example: "TOPFPFLANZE"
+      selector:
+        text:
+    kategorie:
+      example: "Blumen & Pflanzen"
+      selector:
+        select:
+          custom_value: true
+          options:
+            - "Obst & Gemüse"
+            - "Brot & Backwaren"
+            - "Milchprodukte & Eier"
+            - "Fleisch, Wurst & Fisch"
+            - "Tiefkühl"
+            - "Vorrat & Konserven"
+            - "Süßes & Snacks"
+            - "Getränke"
+            - "Alkohol"
+            - "Drogerie & Haushalt"
+            - "Blumen & Pflanzen"
+            - "Tierbedarf"
+            - "Pfand"
+            - "Sonstiges"
