@@ -142,11 +142,13 @@ async def test_setup_and_sensors(
 
     # Seite "Produkte zuordnen": Auswahl + Knopf
     opts = hass.states.get("select.rewe_produkt").attributes["options"]
-    assert "MINERALWASSER" in opts
+    assert "MINERALWASSER (Getränke)" in opts
     await hass.services.async_call(
         "select", "select_option",
-        {"entity_id": "select.rewe_produkt", "option": "MINERALWASSER"}, blocking=True,
+        {"entity_id": "select.rewe_produkt", "option": "MINERALWASSER (Getränke)"},
+        blocking=True,
     )
+    assert hass.states.get("select.rewe_produkt").state == "MINERALWASSER (Getränke)"
     assert hass.states.get("select.rewe_kategorie").state == "Getränke"  # vorbelegt
     assert hass.states.get("select.rewe_produkt").attributes["aktuelle_kategorie"] == "Getränke"
     await hass.services.async_call(

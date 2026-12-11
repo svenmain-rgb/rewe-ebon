@@ -288,9 +288,9 @@ sections:
     content: |
       {% set p = states('select.rewe_produkt') %}
       {% if p not in ['–', 'unknown', 'unavailable'] %}
-      **{{ p }}** ist aktuell in **{{ state_attr('select.rewe_produkt', 'aktuelle_kategorie') or 'Sonstiges' }}**.
+      **{{ state_attr('select.rewe_produkt', 'produkt') }}** ist aktuell in **{{ state_attr('select.rewe_produkt', 'aktuelle_kategorie') or 'Sonstiges' }}**.
       {% elif states('sensor.rewe_unkategorisiert') | int(0) > 0 %}
-      Oben in der Produktliste stehen die {{ states('sensor.rewe_unkategorisiert') }} nicht zugeordneten Produkte, darunter alle anderen.
+      Die {{ states('sensor.rewe_unkategorisiert') }} mit ❓ markierten Produkte oben in der Liste sind noch nicht zugeordnet (Sonstiges). Dahinter stehen alle anderen mit ihrer Kategorie in Klammern.
       {% else %}
       Alles zugeordnet. Falsch einsortierte Produkte kannst du hier trotzdem umhängen.
       {% endif %}

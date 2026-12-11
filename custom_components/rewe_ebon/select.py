@@ -14,6 +14,7 @@ from .coordinator import EbonCoordinator
 from .entity import EbonEntity
 
 NONE_OPTION = "–"
+OPEN_MARK = "❓"  # noch nicht zugeordnet (Sonstiges)
 
 
 async def async_setup_entry(
@@ -32,23 +33,36 @@ class ProductSelect(EbonEntity, SelectEntity):
     def __init__(self, coordinator: EbonCoordinator) -> None:
         super().__init__(coordinator, "select", "produkt")
 
-    @property
-    def options(self) -> list[str]:
+    def _labels(self) -> dict[str, str]:
+        """Anzeige-Text -> Produktname. Offene Produkte zuerst und markiert."""
         data = self.coordinator.data or {}
         unassigned = [p["name"] for p in data.get("uncategorized", [])]
-        others = [p for p in data.get("product_categories", {}) if p not in unassigned]
-        return [NONE_OPTION, *unassigned, *others]
+        labels: dict[str, str] = {NONE_OPTION: ""}
+        for name in unassigned:
+            labels[f"{OPEN_MARK} {name}"] = name
+        for name, cat in data.get("product_categories", {}).items():
+            if name not in unassigned:
+                labels[f"{name} ({cat})"] = name
+        return labels
+
+    @property
+    def options(self) -> list[str]:
+        return list(self._labels())
 
     @property
     def current_option(self) -> str | None:
         product = self.coordinator.ui_product
-        return product if product in self.options else NONE_OPTION
+        for label, name in self._labels().items():
+            if name and name == product:
+                return label
+        return NONE_OPTION
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         data = self.coordinator.data or {}
         product = self.coordinator.ui_product
         return {
+            "produkt": product,
             "aktuelle_kategorie": data.get("product_categories", {}).get(product)
             if product else None,
             "nicht_zugeordnet": len(data.get("uncategorized", [])),
@@ -56,9 +70,10 @@ class ProductSelect(EbonEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         coord = self.coordinator
-        coord.ui_product = None if option == NONE_OPTION else option
+        product = self._labels().get(option) or None
+        coord.ui_product = product
         # Kategorie-Auswahl auf die aktuelle Kategorie des Produkts setzen
-        current = (coord.data or {}).get("product_categories", {}).get(option)
+        current = (coord.data or {}).get("product_categories", {}).get(product)
         coord.ui_category = current if current and current != CATEGORY_OTHER else None
         coord.async_update_listeners()
 
