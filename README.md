@@ -74,10 +74,9 @@ Umlaute werden in IDs zu ae/oe/ue, Sonderzeichen zu `_`.
 Die eingebaute Stichwortliste deckt die üblichen REWE-Abkürzungen ab. Was nicht passt,
 steht im Sensor *Nicht zugeordnete Produkte* (und in der Karte *Nicht zugeordnet*).
 
-**In der Oberfläche (einfachster Weg):** Unterseite `dashboard/rewe_ansicht_zuordnen.yaml`
-als zusätzliche Ansicht einfügen (Knopf „Produkte zuordnen“ auf der REWE-Ansicht öffnet sie).
-Links Produkt wählen (nicht zugeordnete stehen oben), rechts Kategorie wählen oder neue
-eintippen, **Zuordnen**. Gilt sofort auch für alle alten Bons. Dahinter stecken die
+**In der Oberfläche (einfachster Weg):** Bereich *Produkte zuordnen* unten in der
+REWE-Ansicht: links Produkt wählen (nicht zugeordnete stehen oben), rechts Kategorie wählen
+oder neue eintippen, **Zuordnen**. Gilt sofort auch für alle alten Bons. Dahinter stecken die
 Entitäten `select.rewe_produkt`, `select.rewe_kategorie`, `text.rewe_neue_kategorie` und
 `button.rewe_zuordnen`; alternativ geht die Aktion `rewe_ebon.produkt_zuordnen`.
 

@@ -241,25 +241,6 @@ sections:
       {%- for p in (state_attr('sensor.rewe_monatsuebersicht','top_produkte') or [])[:10] %}
       | {{ p.name }} | {{ '%g' | format(p.anzahl) }} | {{ '%.2f' | format(p.summe) }} € |
       {%- endfor %}
-  - type: markdown
-    title: Nicht zugeordnet
-    visibility:
-    - condition: numeric_state
-      entity: sensor.rewe_unkategorisiert
-      above: 0
-    content: |
-      Diese Produkte landen in *Sonstiges*. Über **Produkte zuordnen**
-      darunter kannst du sie einer Kategorie zuweisen.
-
-      {%- for p in (state_attr('sensor.rewe_unkategorisiert','produkte') or [])[:15] %}
-      - `{{ p.name }}` ({{ '%.2f' | format(p.summe) }} €)
-      {%- endfor %}
-  - type: button
-    name: Produkte zuordnen
-    icon: mdi:tag-plus
-    tap_action:
-      action: navigate
-      navigation_path: rewe-zuordnen
   - type: button
     name: Postfach jetzt abrufen
     icon: mdi:email-sync
@@ -268,3 +249,68 @@ sections:
       perform_action: button.press
       target:
         entity_id: button.rewe_abrufen
+- type: grid
+  column_span: 3
+  cards:
+  - type: heading
+    heading: Produkte zuordnen
+    icon: mdi:tag-plus
+    badges:
+    - type: entity
+      entity: sensor.rewe_unkategorisiert
+      show_icon: true
+      color: orange
+  - type: tile
+    entity: select.rewe_produkt
+    name: 1. Produkt
+    icon: mdi:basket
+    hide_state: true
+    vertical: false
+    features_position: bottom
+    features:
+    - type: select-options
+    grid_options:
+      columns: 6
+  - type: tile
+    entity: select.rewe_kategorie
+    name: 2. Kategorie
+    icon: mdi:tag
+    hide_state: true
+    vertical: false
+    features_position: bottom
+    features:
+    - type: select-options
+    grid_options:
+      columns: 6
+  - type: markdown
+    grid_options:
+      columns: 6
+    content: |
+      {% set p = states('select.rewe_produkt') %}
+      {% if p not in ['–', 'unknown', 'unavailable'] %}
+      **{{ p }}** ist aktuell in **{{ state_attr('select.rewe_produkt', 'aktuelle_kategorie') or 'Sonstiges' }}**.
+      {% elif states('sensor.rewe_unkategorisiert') | int(0) > 0 %}
+      Oben in der Produktliste stehen die {{ states('sensor.rewe_unkategorisiert') }} nicht zugeordneten Produkte, darunter alle anderen.
+      {% else %}
+      Alles zugeordnet. Falsch einsortierte Produkte kannst du hier trotzdem umhängen.
+      {% endif %}
+  - type: entities
+    show_header_toggle: false
+    grid_options:
+      columns: 6
+    entities:
+    - entity: text.rewe_neue_kategorie
+      name: oder neue Kategorie
+  - type: button
+    entity: button.rewe_zuordnen
+    name: Zuordnen
+    icon: mdi:check-bold
+    show_state: false
+    grid_options:
+      columns: 12
+      rows: 1
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.rewe_zuordnen
