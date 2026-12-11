@@ -1,0 +1,70 @@
+# Unterseite "Produkte zuordnen" – als ZWEITE Ansicht in dasselbe Dashboard einfügen:
+# Dashboard > Stift > "+" (Ansicht hinzufügen) > Speichern > Stift an der neuen Ansicht >
+# ⋮ > "In YAML bearbeiten" > alles durch diesen Inhalt ersetzen > Speichern.
+# Wegen "subview: true" erscheint sie nicht als Tab, sondern öffnet sich über den Knopf
+# "Produkte zuordnen" auf der REWE-Ansicht und hat oben einen Zurück-Pfeil.
+title: Produkte zuordnen
+path: rewe-zuordnen
+icon: mdi:tag-plus
+subview: true
+type: sections
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: 1. Produkt wählen
+        icon: mdi:basket
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: select.rewe_produkt
+            name: Produkt
+      - type: markdown
+        content: |
+          {% set p = states('select.rewe_produkt') %}
+          {% if p not in ['–', 'unknown', 'unavailable'] %}
+          Aktuelle Kategorie: **{{ state_attr('select.rewe_produkt', 'aktuelle_kategorie') or 'Sonstiges' }}**
+          {% else %}
+          Oben in der Liste stehen die noch nicht zugeordneten Produkte, darunter alle anderen.
+          {% endif %}
+  - type: grid
+    cards:
+      - type: heading
+        heading: 2. Kategorie wählen
+        icon: mdi:tag
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: select.rewe_kategorie
+            name: Kategorie
+          - entity: text.rewe_neue_kategorie
+            name: oder neue Kategorie
+      - type: button
+        entity: button.rewe_zuordnen
+        name: Zuordnen
+        icon: mdi:check-bold
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.rewe_zuordnen
+  - type: grid
+    column_span: 2
+    cards:
+      - type: heading
+        heading: Noch nicht zugeordnet
+        icon: mdi:help-box-multiple
+      - type: markdown
+        content: |
+          {% set liste = state_attr('sensor.rewe_unkategorisiert', 'produkte') or [] %}
+          {% if liste %}
+          | Produkt | Ausgegeben |
+          |:--|--:|
+          {%- for p in liste %}
+          | {{ p.name }} | {{ '%.2f' | format(p.summe) }} € |
+          {%- endfor %}
+          {% else %}
+          Alles zugeordnet. 🎉
+          {% endif %}

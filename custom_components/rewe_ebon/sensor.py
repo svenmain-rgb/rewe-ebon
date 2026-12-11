@@ -13,13 +13,11 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .categories import slugify
-from .const import DOMAIN
 from .coordinator import EbonCoordinator
+from .entity import EbonEntity
 from .statistics import statistic_id
 
 CURRENCY = "EUR"
@@ -175,23 +173,11 @@ async def async_setup_entry(
     entry.async_on_unload(coordinator.async_add_listener(_add_dynamic))
 
 
-class _Base(CoordinatorEntity[EbonCoordinator], SensorEntity):
-    _attr_has_entity_name = True
+class _Base(EbonEntity, SensorEntity):
     _unrecorded_attributes = LARGE_ATTRS
 
     def __init__(self, coordinator: EbonCoordinator, key: str) -> None:
-        super().__init__(coordinator)
-        entry = coordinator.config_entry
-        self._attr_unique_id = f"{entry.entry_id}_{key}"
-        # Feste, vorhersagbare Entity-IDs für das Dashboard: sensor.rewe_<key>
-        self.entity_id = f"sensor.rewe_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name="REWE",
-            manufacturer="REWE eBon",
-            model="Kassenbon-Auswertung",
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        super().__init__(coordinator, "sensor", key)
 
 
 class EbonSensor(_Base):

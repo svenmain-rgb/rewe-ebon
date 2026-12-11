@@ -228,15 +228,14 @@ sections:
       entity: sensor.rewe_unkategorisiert
       above: 0
     content: |
-      Diese Produkte landen in *Sonstiges*. Zuordnen über den Button
-      darunter: Aktion **REWE eBon: Produkt zuordnen**, Produktname
-      exakt wie hier übernehmen, Kategorie wählen, **Aktion ausführen**.
+      Diese Produkte landen in *Sonstiges*. Über **Produkte zuordnen**
+      darunter kannst du sie einer Kategorie zuweisen.
 
       {%- for p in (state_attr('sensor.rewe_unkategorisiert','produkte') or [])[:15] %}
       - `{{ p.name }}` ({{ '%.2f' | format(p.summe) }} €)
       {%- endfor %}
   - type: button
-    name: Produkt zuordnen
+    name: Produkte zuordnen
     icon: mdi:tag-plus
     visibility:
     - condition: numeric_state
@@ -244,10 +243,12 @@ sections:
       above: 0
     tap_action:
       action: navigate
-      navigation_path: /developer-tools/action
+      navigation_path: rewe-zuordnen
   - type: button
     name: Postfach jetzt abrufen
     icon: mdi:email-sync
     tap_action:
       action: perform-action
-      perform_action: rewe_ebon.abrufen
+      perform_action: button.press
+      target:
+        entity_id: button.rewe_abrufen

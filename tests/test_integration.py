@@ -140,6 +140,39 @@ async def test_setup_and_sensors(
     assert nov["categories"]["Party"] == 0.99
     assert hass.states.get("sensor.rewe_kategorie_party") is not None
 
+    # Seite "Produkte zuordnen": Auswahl + Knopf
+    opts = hass.states.get("select.rewe_produkt").attributes["options"]
+    assert "MINERALWASSER" in opts
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.rewe_produkt", "option": "MINERALWASSER"}, blocking=True,
+    )
+    assert hass.states.get("select.rewe_kategorie").state == "Getränke"  # vorbelegt
+    assert hass.states.get("select.rewe_produkt").attributes["aktuelle_kategorie"] == "Getränke"
+    await hass.services.async_call(
+        "text", "set_value",
+        {"entity_id": "text.rewe_neue_kategorie", "value": "Wasser"}, blocking=True,
+    )
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.rewe_zuordnen"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    nov = next(m for m in hass.states.get("sensor.rewe_monatsuebersicht").attributes["monate"]
+               if m["monat"] == "2026-11")
+    assert nov["categories"]["Wasser"] == 0.49
+    assert hass.states.get("text.rewe_neue_kategorie").state == ""
+    assert "Wasser" in hass.states.get("select.rewe_kategorie").attributes["options"]
+
+    sub = yaml.safe_load(
+        (Path(__file__).parents[1] / "dashboard" / "rewe_ansicht_zuordnen.yaml").read_text()
+    )
+    for section in sub["sections"]:
+        for card in section["cards"]:
+            if card["type"] == "markdown":
+                out = Template(card["content"], hass).async_render(parse_result=False)
+                with open("/tmp/t/rendered.md", "a") as fh:
+                    fh.write(f"---- zuordnen\n{out}\n")
+
     # Löschen + Neu kategorisieren
     await hass.services.async_call(DOMAIN, "neu_kategorisieren", blocking=True)
     await hass.services.async_call(

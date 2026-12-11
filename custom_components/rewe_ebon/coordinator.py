@@ -82,6 +82,10 @@ class EbonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._rules_config: dict | None = None
         # Über die Aktion rewe_ebon.produkt_zuordnen in der Oberfläche gesetzte Zuordnungen
         self.manual_products: dict[str, str] = {}
+        # Zustand der Seite "Produkte zuordnen"
+        self.ui_product: str | None = None
+        self.ui_category: str | None = None
+        self.ui_new_category: str = ""
         self.persons_map: dict[str, str] = {}
         self.default_person: str = DEFAULT_PERSON
 
@@ -280,6 +284,7 @@ class EbonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         months: dict[str, dict[str, Any]] = {}
         product_stats: dict[str, dict[str, dict[str, float]]] = defaultdict(dict)
         uncategorized: dict[str, dict[str, float]] = {}
+        product_categories: dict[str, str] = {}
 
         receipts = sorted(self.receipts.values(), key=lambda r: r["timestamp"])
         for receipt in receipts:
@@ -297,6 +302,7 @@ class EbonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             for item in self.categorized_items(receipt):
                 if item.get("kind") != "artikel":
                     continue
+                product_categories[item["name"]] = item["category"]
                 qty = item.get("amount") if item.get("unit") == "Stk" and item.get("amount") else 1
                 stats = product_stats[month].setdefault(item["name"], {"anzahl": 0, "summe": 0.0})
                 stats["anzahl"] += qty
@@ -357,4 +363,5 @@ class EbonCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 {**last, "items": self.categorized_items(last)} if last else None
             ),
             "receipt_count": len(receipts),
+            "product_categories": dict(sorted(product_categories.items())),
         }
