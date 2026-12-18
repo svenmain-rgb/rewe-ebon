@@ -1,4 +1,4 @@
-# REWE-Ansicht MIT apexcharts-card (HACS) – als neue Ansicht in ein bestehendes Dashboard.
+# REWE-Ansicht MIT apexcharts-card (HACS, ab Version 3.0) – als neue Ansicht in ein bestehendes Dashboard.
 # Dashboard > Stift > "+" (Ansicht hinzufügen) > Speichern > Stift an der neuen Ansicht >
 # ⋮ > "In YAML bearbeiten" > alles ersetzen durch diesen Inhalt > Speichern.
 title: Einkäufe
@@ -68,49 +68,33 @@ sections:
                   EVAL:function(w) {
                     return w.globals.seriesTotals.reduce((a, b) => a + b, 0).toFixed(2).replace('.', ',') + ' €';
                   }
-    series:
-    - entity: sensor.rewe_kategorie_obst_gemuese
-      name: Obst & Gemüse
-      color: '#43a047'
-    - entity: sensor.rewe_kategorie_milchprodukte_eier
-      name: Milch & Eier
-      color: '#42a5f5'
-    - entity: sensor.rewe_kategorie_fleisch_wurst_fisch
-      name: Fleisch & Fisch
-      color: '#e53935'
-    - entity: sensor.rewe_kategorie_brot_backwaren
-      name: Brot
-      color: '#a1887f'
-    - entity: sensor.rewe_kategorie_vorrat_konserven
-      name: Vorrat
-      color: '#fdd835'
-    - entity: sensor.rewe_kategorie_suesses_snacks
-      name: Süßes
-      color: '#ec407a'
-    - entity: sensor.rewe_kategorie_getraenke
-      name: Getränke
-      color: '#26c6da'
-    - entity: sensor.rewe_kategorie_alkohol
-      name: Alkohol
-      color: '#7e57c2'
-    - entity: sensor.rewe_kategorie_drogerie_haushalt
-      name: Drogerie
-      color: '#ffa726'
-    - entity: sensor.rewe_kategorie_tiefkuehl
-      name: Tiefkühl
-      color: '#90caf9'
-    - entity: sensor.rewe_kategorie_blumen_pflanzen
-      name: Blumen
-      color: '#d4e157'
-    - entity: sensor.rewe_kategorie_tierbedarf
-      name: Tier
-      color: '#26a69a'
-    - entity: sensor.rewe_kategorie_pfand
-      name: Pfand
-      color: '#78909c'
-    - entity: sensor.rewe_kategorie_sonstiges
-      name: Sonstiges
-      color: '#bdbdbd'
+    # Sortiert nach Ausgaben (meiste zuerst), neu bei jeder Änderung. Braucht apexcharts-card ab 3.0.
+    series: |
+      [[[
+        const kategorien = [
+          ['sensor.rewe_kategorie_obst_gemuese', 'Obst & Gemüse', '#43a047'],
+          ['sensor.rewe_kategorie_milchprodukte_eier', 'Milch & Eier', '#42a5f5'],
+          ['sensor.rewe_kategorie_fleisch_wurst_fisch', 'Fleisch & Fisch', '#e53935'],
+          ['sensor.rewe_kategorie_brot_backwaren', 'Brot', '#a1887f'],
+          ['sensor.rewe_kategorie_vorrat_konserven', 'Vorrat', '#fdd835'],
+          ['sensor.rewe_kategorie_suesses_snacks', 'Süßes', '#ec407a'],
+          ['sensor.rewe_kategorie_getraenke', 'Getränke', '#26c6da'],
+          ['sensor.rewe_kategorie_alkohol', 'Alkohol', '#7e57c2'],
+          ['sensor.rewe_kategorie_drogerie_haushalt', 'Drogerie', '#ffa726'],
+          ['sensor.rewe_kategorie_tiefkuehl', 'Tiefkühl', '#90caf9'],
+          ['sensor.rewe_kategorie_blumen_pflanzen', 'Blumen', '#d4e157'],
+          ['sensor.rewe_kategorie_tierbedarf', 'Tier', '#26a69a'],
+          ['sensor.rewe_kategorie_pfand', 'Pfand', '#78909c'],
+          ['sensor.rewe_kategorie_sonstiges', 'Sonstiges', '#bdbdbd'],
+        ];
+        return kategorien
+          .map(([entity, name, color]) => ({
+            entity, name, color,
+            wert: parseFloat((hass.states[entity] || {}).state) || 0,
+          }))
+          .sort((x, y) => y.wert - x.wert)
+          .map(({ entity, name, color }) => ({ entity, name, color }));
+      ]]]
   - type: markdown
     content: |
       {% set m = state_attr('sensor.rewe_ausgaben_monat','kategorien') or {} %}
@@ -118,7 +102,7 @@ sections:
       {% set total = states('sensor.rewe_ausgaben_monat') | float(0) %}
       | Kategorie | Monat | Anteil | Vormonat |
       |:--|--:|--:|--:|
-      {%- for k, val in m.items() %}
+      {%- for k, val in m.items() | sort(attribute='1', reverse=true) %}
       | {{ k }} | {{ '%.2f' | format(val) }} € | {{ (100*val/total) | round(0) | int if total else 0 }} % | {{ '%.2f' | format(v.get(k, 0)) }} € |
       {%- endfor %}
       | **Summe** | **{{ '%.2f' | format(total) }} €** | | **{{ '%.2f' | format(states('sensor.rewe_ausgaben_vormonat') | float(0)) }} €** |
@@ -150,61 +134,43 @@ sections:
       xaxis:
         labels:
           format: MMM yy
-    series:
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Obst & Gemüse
-      color: '#43a047'
-      data_generator: |
-        return entity.attributes.monate.map(m =>
-          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Obst & Gemüse'] || 0]);
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Milchprodukte & Eier
-      color: '#42a5f5'
-      data_generator: |
-        return entity.attributes.monate.map(m =>
-          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Milchprodukte & Eier'] || 0]);
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Fleisch, Wurst & Fisch
-      color: '#e53935'
-      data_generator: |
-        return entity.attributes.monate.map(m =>
-          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Fleisch, Wurst & Fisch'] || 0]);
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Getränke & Alkohol
-      color: '#26c6da'
-      data_generator: |
-        return entity.attributes.monate.map(m =>
-          [new Date(m.monat + '-01T00:00:00').getTime(),
-           (m.categories['Getränke'] || 0) + (m.categories['Alkohol'] || 0)]);
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Drogerie & Haushalt
-      color: '#ffa726'
-      data_generator: |
-        return entity.attributes.monate.map(m =>
-          [new Date(m.monat + '-01T00:00:00').getTime(), m.categories['Drogerie & Haushalt'] || 0]);
-    - entity: sensor.rewe_monatsuebersicht
-      type: column
-      unit: €
-      name: Rest
-      color: '#bdbdbd'
-      data_generator: |
-        const shown = ['Obst & Gemüse','Milchprodukte & Eier','Fleisch, Wurst & Fisch',
-                       'Getränke','Alkohol','Drogerie & Haushalt'];
-        return entity.attributes.monate.map(m => {
-          const rest = Object.entries(m.categories)
-            .filter(([k]) => !shown.includes(k)).reduce((a, [, v]) => a + v, 0);
-          return [new Date(m.monat + '-01T00:00:00').getTime(), Math.round(rest * 100) / 100];
-        });
+    # Sortiert nach den Ausgaben im aktuellen Monat (meiste zuerst = unten im Stapel), "Rest" immer zuletzt.
+    # Braucht apexcharts-card ab 3.0.
+    series: |
+      [[[
+        const gruppen = [
+          ['Obst & Gemüse', '#43a047', ['Obst & Gemüse']],
+          ['Milchprodukte & Eier', '#42a5f5', ['Milchprodukte & Eier']],
+          ['Fleisch, Wurst & Fisch', '#e53935', ['Fleisch, Wurst & Fisch']],
+          ['Getränke & Alkohol', '#26c6da', ['Getränke', 'Alkohol']],
+          ['Drogerie & Haushalt', '#ffa726', ['Drogerie & Haushalt']],
+        ];
+        const e = hass.states['sensor.rewe_monatsuebersicht'];
+        const monate = (e && e.attributes.monate) || [];
+        const summe = (m, keys) => keys.reduce((a, k) => a + ((m && m.categories && m.categories[k]) || 0), 0);
+        const aktuell = monate[monate.length - 1];
+        const gesamt = (keys) => monate.reduce((a, m) => a + summe(m, keys), 0);
+        const generator = (keys) => `
+          const keys = ${JSON.stringify(keys)};
+          return entity.attributes.monate.map(m =>
+            [new Date(m.monat + '-01T00:00:00').getTime(),
+             Math.round(keys.reduce((a, k) => a + (m.categories[k] || 0), 0) * 100) / 100]);`;
+        const serie = (name, color, data_generator) =>
+          ({ entity: 'sensor.rewe_monatsuebersicht', type: 'column', unit: '€', name, color, data_generator });
+        const sortiert = gruppen
+          .map(([name, color, keys]) => ({ name, color, keys, monat: summe(aktuell, keys), alle: gesamt(keys) }))
+          .sort((x, y) => (y.monat - x.monat) || (y.alle - x.alle))
+          .map((g) => serie(g.name, g.color, generator(g.keys)));
+        const gezeigt = gruppen.flatMap((g) => g[2]);
+        sortiert.push(serie('Rest', '#bdbdbd', `
+          const shown = ${JSON.stringify(gezeigt)};
+          return entity.attributes.monate.map(m => {
+            const rest = Object.entries(m.categories)
+              .filter(([k]) => !shown.includes(k)).reduce((a, [, v]) => a + v, 0);
+            return [new Date(m.monat + '-01T00:00:00').getTime(), Math.round(rest * 100) / 100];
+          });`));
+        return sortiert;
+      ]]]
   - type: markdown
     title: Letzte 12 Monate
     content: |
